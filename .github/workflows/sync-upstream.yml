@@ -41,22 +41,20 @@ jobs:
             exit 1
           fi
 
-          # Sync upstream's dated Markdown files and year folders without touching
-          # the custom viewer, README, or any workflow files.
+          # Sync archive Markdown files and year folders, leaving custom site files intact.
           git checkout upstream/master -- "${upstream_data[@]}"
 
-          # Remove root-level dated files that upstream no longer contains.
+          # Delete obsolete root-level dated files, and stage deletions immediately.
           mapfile -t local_daily < <(find . -maxdepth 1 -type f -name '20??-??-??.md' -printf '%f\n')
           mapfile -t upstream_daily < <(git ls-tree --name-only upstream/master | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}\.md$' || true)
           for file in "${local_daily[@]}"; do
             if ! printf '%s\n' "${upstream_daily[@]}" | grep -Fxq "$file"; then
-              rm -- "$file"
+              git rm -f -- "$file"
               echo "Removed obsolete archive: $file"
             fi
           done
 
           git add -- "${upstream_data[@]}"
-          git add -u -- $(find . -maxdepth 1 -type f -name '20??-??-??.md' -printf '%f\n') 2>/dev/null || true
 
       - name: Commit if changed
         run: |
