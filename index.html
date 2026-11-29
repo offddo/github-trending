@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161b22" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,9 +26,9 @@
       --accent:#79a8ff; --accent-soft:#1d2c44; --border:#303b49; --purple:#b6a0ff; --shadow:0 4px 18px rgba(0,0,0,.18); }
   }
   * { box-sizing:border-box; }
-  html { scroll-behavior:smooth; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; line-height:1.55; padding-bottom:40px; }
-  header { position:sticky; top:0; z-index:20; background:var(--surface); border-bottom:1px solid var(--border); box-shadow:var(--shadow); padding:14px max(16px,env(safe-area-inset-left)); }
+  html { min-height:100%; background:var(--bg); scroll-behavior:smooth; }
+  body { min-height:100vh; min-height:100dvh; margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; line-height:1.55; padding-bottom:40px; }
+  header { position:sticky; top:0; z-index:20; background:var(--surface); border-bottom:1px solid var(--border); box-shadow:var(--shadow); padding:calc(14px + env(safe-area-inset-top, 0px)) max(16px,env(safe-area-inset-left, 0px)) 14px; }
   .header-inner { max-width:900px; margin:auto; }
   .brand { display:flex; align-items:center; gap:10px; }
   .logo { width:30px; height:30px; border-radius:9px; background:var(--accent-soft); color:var(--accent); display:grid; place-items:center; font-weight:800; }
