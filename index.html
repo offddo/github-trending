@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f7fb">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/app.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/app.svg">
 <meta name="description" content="GitHub Trending 每日热门仓库归档，支持按日期浏览，并搜索仓库名、描述和语言。">
 <title>GitHub Trending 每日归档</title>
 <style>
@@ -35,6 +38,8 @@
   #searchBox { width:100%; border:1px solid var(--border); border-radius:10px; background:var(--surface2); color:var(--text); padding:10px 38px 10px 12px; outline:none; }
   #searchBox:focus,#datePicker:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent); }
   #clearSearch { position:absolute; right:7px; top:50%; transform:translateY(-50%); border:0; background:transparent; color:var(--muted); padding:5px 8px; cursor:pointer; border-radius:7px; display:none; }
+  .install-btn { border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px; font-weight:650; border-radius:20px; padding:5px 10px; cursor:pointer; display:none; }
+  .install-btn.visible { display:inline-flex; }
   .quickbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; min-height:22px; }
   #dayLabel { color:var(--muted); font-size:12px; }
   #latestBtn { border:0; background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:650; border-radius:20px; padding:5px 10px; cursor:pointer; }
@@ -79,7 +84,7 @@
       <input type="search" id="searchBox" placeholder="搜索仓库名、描述或语言…" autocomplete="off" aria-label="搜索仓库">
       <button id="clearSearch" aria-label="清空搜索">×</button>
     </div>
-    <div class="quickbar"><span id="dayLabel">选择日期查看归档</span><button id="latestBtn">最新归档</button></div>
+    <div class="quickbar"><span id="dayLabel">选择日期查看归档</span><div style="display:flex;gap:6px;align-items:center"><button id="installBtn" class="install-btn" type="button">安装应用</button><button id="latestBtn">最新归档</button></div></div>
   </div>
 </header>
 <main id="main" aria-live="polite"><div class="state">加载中…</div></main>
@@ -146,6 +151,17 @@
   searchBox.oninput=render;
   clearBtn.onclick=()=>{searchBox.value='';render();searchBox.focus();};
   latestBtn.onclick=()=>latestDate&&load(latestDate);
+  const installBtn=document.getElementById('installBtn');
+  let installPrompt=null;
+  window.addEventListener('beforeinstallprompt',event=>{
+    event.preventDefault(); installPrompt=event; installBtn.classList.add('visible');
+  });
+  installBtn.onclick=async()=>{
+    if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.classList.remove('visible');}
+    else alert('请在浏览器菜单中寻找「安装应用」或「添加到主屏幕」。');
+  };
+  window.addEventListener('appinstalled',()=>installBtn.classList.remove('visible'));
+  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
   (async()=>{latestDate=await findLatest();if(latestDate)load(latestDate);else state('暂时无法加载归档','请检查网络后重试。');})();
 </script>
 </body>
