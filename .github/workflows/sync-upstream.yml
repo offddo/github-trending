@@ -1,6 +1,10 @@
 name: Sync archive data from upstream
 
 on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/sync-upstream.yml'
   schedule:
     # Run after upstream's daily scrape (UTC 04:17 / Beijing 12:17)
     - cron: '17 4 * * *'
