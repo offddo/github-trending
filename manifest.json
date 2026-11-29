@@ -20,9 +20,9 @@
       "purpose": "any"
     },
     {
-      "src": "./icons/app.svg",
+      "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
@@ -31,5 +31,6 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
-  ]
+  ],
+  "prefer_related_applications": false
 }
