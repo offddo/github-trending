@@ -105,9 +105,6 @@ def main() -> None:
 
     if not any(line.startswith("#### ") for line in sections):
         raise RuntimeError("所有语言抓取均失败，未写入空归档。")
-    if failures:
-        sections.extend(["#### 抓取状态", ""])
-        sections.extend(f"* {failure}" for failure in failures)
     output.write_text("\n".join(sections).rstrip() + "\n", encoding="utf-8")
     logging.info("Wrote %s", output)
     if failures:
