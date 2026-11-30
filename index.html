@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Trending">
 <link rel="manifest" href="./manifest.json">
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer onload="mountTurnstile()"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <link rel="icon" href="./icons/app-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icons/app-192.png">
 <meta name="description" content="GitHub Trending 每日热门仓库归档，支持按日期浏览，并搜索仓库名、描述和语言。">
@@ -208,6 +208,7 @@
   archiveModeBtn.onclick=()=>{archiveModeBtn.classList.add('active');searchModeBtn.classList.remove('active');searchPanel.classList.remove('visible');load(latestDate||currentDate||todayStr());};
   searchModeBtn.onclick=()=>{searchModeBtn.classList.add('active');archiveModeBtn.classList.remove('active');searchPanel.classList.add('visible');settingsPanel.classList.remove('visible');};
   document.getElementById('settingsToggle').onclick=()=>{settingsPanel.classList.toggle('visible');if(settingsPanel.classList.contains('visible'))mountTurnstile();};
+  window.addEventListener('load',()=>mountTurnstile());
   document.getElementById('proxyUrl').value=localStorage.getItem('deepseek-proxy-url')||'';
   document.getElementById('saveProxyBtn').onclick=()=>{const url=document.getElementById('proxyUrl').value.trim();if(url&&!/^https:\/\//i.test(url)){document.getElementById('keyStatus').textContent='代理地址必须以 https:// 开头';return;}if(url)localStorage.setItem('deepseek-proxy-url',url);else localStorage.removeItem('deepseek-proxy-url');document.getElementById('keyStatus').textContent=url?'代理地址已保存到当前浏览器。':'请填写 Worker URL';};
   document.getElementById('clearKeyBtn').onclick=()=>{localStorage.removeItem('deepseek-proxy-url');document.getElementById('proxyUrl').value='';document.getElementById('keyStatus').textContent='代理地址已清除';};
