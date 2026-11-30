@@ -47,6 +47,7 @@
   .install-btn { border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px; font-weight:650; border-radius:20px; padding:5px 10px; cursor:pointer; display:none; }
   .install-btn.visible, .install-btn { display:inline-flex; }
   .quickbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; min-height:22px; }
+  #languageNav{display:none;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;padding:8px 1px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#languageNav::-webkit-scrollbar{display:none}#languageNav.visible{display:flex}.lang-jump{flex:0 0 auto;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:20px;padding:5px 10px;font-size:11px;font-weight:650;cursor:pointer}.lang-jump:active,.lang-jump.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}.lang{scroll-margin-top:230px}
   #dayLabel { color:var(--muted); font-size:12px; }
   #latestBtn { border:0; background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:650; border-radius:20px; padding:5px 10px; cursor:pointer; }
   main { max-width:900px; margin:0 auto; padding:14px 16px; }
@@ -105,6 +106,7 @@
       <button id="clearSearch" aria-label="清空搜索">×</button>
     </div>
     <div class="quickbar"><span id="dayLabel">选择日期查看归档</span><div style="display:flex;gap:6px;align-items:center"><button id="installBtn" class="install-btn" type="button">安装应用</button><button id="latestBtn">最新归档</button></div></div>
+    <nav id="languageNav" aria-label="语言快速跳转"></nav>
   </div>
 </header>
 <main id="main" aria-live="polite"><div class="state">加载中…</div></main>
@@ -152,11 +154,23 @@
     try{const res=await fetch('https://api.github.com/repos/'+name,{headers:{'Accept':'application/vnd.github+json'}});if(!res.ok)return;const data=await res.json();localStorage.setItem(key,JSON.stringify({stars:data.stargazers_count,t:Date.now()}));const meta=card.querySelector('.repo-meta');if(meta)meta.innerHTML='<span class="star">★ '+Number(data.stargazers_count).toLocaleString()+' Stars</span><span>⑂ '+Number(data.forks_count).toLocaleString()+' Forks</span>'+(data.language?'<span>'+escapeHtml(data.language)+'</span>':'')+(data.updated_at?'<span>更新 '+escapeHtml(data.updated_at.slice(0,10))+'</span>':'');}catch(e){}
   }
   function addProjectCard(it,lang,searchData=null){const name=searchData?.full_name||repoFullName(it.url);const stars=searchData?.stargazers_count;const forks=searchData?.forks_count;const language=searchData?.language||lang;const card=document.createElement('article');card.className='item';card.innerHTML='<a href="'+escapeHtml(it.url)+'" target="_blank" rel="noopener noreferrer" class="repo">'+escapeHtml(it.title)+'</a>'+(it.desc?'<div class="desc">'+escapeHtml(it.desc)+'</div>':'')+'<div class="repo-meta">'+(stars!==undefined?'<span class="star">★ '+Number(stars).toLocaleString()+' Stars</span>':'<span>加载 Star…</span>')+(forks!==undefined?'<span>⑂ '+Number(forks).toLocaleString()+' Forks</span>':'')+(language?'<span>'+escapeHtml(language)+'</span>':'')+(searchData?.created_at?'<span>创建 '+escapeHtml(searchData.created_at.slice(0,10))+'</span>':'')+(searchData?.updated_at?'<span>更新 '+escapeHtml(searchData.updated_at.slice(0,10))+'</span>':'')+'</div><button class="ai-btn" type="button">✨ AI 中文总结</button><div class="ai-summary" hidden></div>';const button=card.querySelector('.ai-btn');button.onclick=()=>summarizeProject(it,card,button);if(stars===undefined)enrichStars(card,name);return card;}
+  function updateLanguageNav(groups){
+    const nav=document.getElementById('languageNav');
+    if(!nav)return;
+    if(!groups.length){nav.classList.remove('visible');nav.innerHTML='';return;}
+    nav.innerHTML='';
+    const all=document.createElement('button');all.type='button';all.className='lang-jump';all.textContent='顶部';all.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});nav.appendChild(all);
+    groups.forEach((group,index)=>{
+      const button=document.createElement('button');button.type='button';button.className='lang-jump';button.textContent=group.lang+' · '+group.items.length;button.title='跳转到 '+group.lang;button.onclick=()=>{const section=document.getElementById('lang-section-'+index);if(section){const y=section.getBoundingClientRect().top+window.scrollY-document.querySelector('header').offsetHeight-8;window.scrollTo({top:y,behavior:'smooth'});}};nav.appendChild(button);
+    });
+    nav.classList.add('visible');
+  }
   function render(){
     const q=searchBox.value.trim().toLowerCase();clearBtn.style.display=q?'block':'none';let total=0;
     const visible=currentGroups.map(g=>({lang:g.lang,items:g.items.filter(it=>!q||it.title.toLowerCase().includes(q)||it.desc.toLowerCase().includes(q)||g.lang.toLowerCase().includes(q))})).filter(g=>g.items.length);
     main.innerHTML='';
-    for(const g of visible){total+=g.items.length;const section=document.createElement('section');section.className='lang';section.innerHTML='<div class="lang-head"><h2>'+escapeHtml(g.lang)+'</h2><span class="lang-count">'+g.items.length+' 个项目</span></div><div class="list"></div>';const list=section.querySelector('.list');g.items.forEach(it=>list.appendChild(addProjectCard(it,g.lang)));main.appendChild(section);}
+    for(const [index,g] of visible.entries()){total+=g.items.length;const section=document.createElement('section');section.className='lang';section.id='lang-section-'+index;section.dataset.language=g.lang;section.innerHTML='<div class="lang-head"><h2>'+escapeHtml(g.lang)+'</h2><span class="lang-count">'+g.items.length+' 个项目</span></div><div class="list"></div>';const list=section.querySelector('.list');g.items.forEach(it=>list.appendChild(addProjectCard(it,g.lang)));main.appendChild(section);}
+    updateLanguageNav(visible);
     if(!visible.length){state(q?'没有找到匹配的仓库':'当天暂无归档数据',q?'尝试更换关键词，或搜索语言名称。':'可使用日期选择器查看其他日期',false);return;}
     const footer=document.createElement('div');footer.className='count';footer.textContent=(q?'搜索到 ':'共 ')+total+' 个仓库'+(q?' · 当前关键词：'+q:'');main.appendChild(footer);
   }
