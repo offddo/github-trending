@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Trending">
 <link rel="manifest" href="./manifest.json">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer onload="mountTurnstile()"></script>
 <link rel="icon" href="./icons/app-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icons/app-192.png">
 <meta name="description" content="GitHub Trending 每日热门仓库归档，支持按日期浏览，并搜索仓库名、描述和语言。">
@@ -98,7 +99,7 @@
       <label>更新时间 - 起<input type="date" id="updatedFrom"></label><label>更新时间 - 止<input type="date" id="updatedTo"></label>
       <label>最低 Star<input type="number" id="minStars" min="0" value="0"></label><label>排序<select id="sortBy"><option value="stars">Stars</option><option value="updated">最近更新</option><option value="best-match">最佳匹配</option></select></label>
     </div><div class="search-actions"><button id="ghSearchBtn">搜索 GitHub</button><button id="aiSearchSummaryBtn" type="button">AI 总结搜索结果</button></div><div class="small-note">时间范围支持自定义起止日期。搜索使用 GitHub Repository Search API，受 GitHub API 未登录速率限制影响。</div></section>
-    <section class="settings-panel" id="settingsPanel"><label>Cloudflare Worker 代理地址（非密钥）</label><input id="proxyUrl" type="url" autocomplete="url" placeholder="https://your-worker.your-subdomain.workers.dev"><div class="search-actions"><button id="saveProxyBtn">保存代理地址</button><button id="testKeyBtn">测试连接</button><button id="clearKeyBtn">清除设置</button></div><div class="small-note">API Key 只保存在 Cloudflare Worker Secret 中，网站浏览器不再存储或发送 Key。部署 Worker 后，将 Worker URL 粘贴到这里。</div><div id="keyStatus" class="small-note"></div></section>
+    <section class="settings-panel" id="settingsPanel"><label>Cloudflare Worker 代理地址（非密钥）</label><input id="proxyUrl" type="url" autocomplete="url" placeholder="https://your-worker.your-subdomain.workers.dev"><div class="search-actions"><button id="saveProxyBtn">保存代理地址</button><button id="testKeyBtn">测试连接</button><button id="clearKeyBtn">清除设置</button></div><div id="turnstileWidget" style="margin-top:10px"></div><div class="small-note">首次使用 AI 前，请完成 Cloudflare 人机验证。验证令牌仅用于当前一次请求。</div><div class="small-note">API Key 只保存在 Cloudflare Worker Secret 中，网站浏览器不再存储或发送 Key。部署 Worker 后，将 Worker URL 粘贴到这里。</div><div id="keyStatus" class="small-note"></div></section>
     <div class="search-wrap">
       <input type="search" id="searchBox" placeholder="搜索仓库名、描述或语言…" autocomplete="off" aria-label="搜索仓库">
       <button id="clearSearch" aria-label="清空搜索">×</button>
@@ -151,7 +152,41 @@
     const footer=document.createElement('div');footer.className='count';footer.textContent=(q?'搜索到 ':'共 ')+total+' 个仓库'+(q?' · 当前关键词：'+q:'');main.appendChild(footer);
   }
   const aiCacheKey=(url)=>'deepseek-summary:'+url;
-  async function deepseek(prompt){const endpoint=(localStorage.getItem('deepseek-proxy-url')||document.getElementById('proxyUrl').value||'').trim();if(!endpoint)throw new Error('请先在 AI 设置中配置 Cloudflare Worker 代理地址。');const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:'你是开源项目分析助手。使用中文，客观、准确、简洁。不要凭空编造未提供的功能或技术细节。输出结构清晰。'},{role:'user',content:prompt}]})});let data;try{data=await response.json();}catch(e){throw new Error('代理返回无法解析的响应');}if(!response.ok)throw new Error(data?.error?.message||data?.error||('代理请求失败：'+response.status));return data.choices?.[0]?.message?.content||'未生成内容';}
+  let turnstileWidgetId=null, turnstileToken=null;
+  function mountTurnstile(){
+    if(turnstileWidgetId!==null||!window.turnstile||!settingsPanel.classList.contains('visible'))return;
+    turnstileWidgetId=window.turnstile.render('#turnstileWidget',{
+      sitekey:'0x4AAAAAAGaCzIZvmxfeBgoW',
+      callback:(token)=>{turnstileToken=token;document.getElementById('keyStatus').textContent='安全验证通过，可以使用 AI 功能。';},
+      'expired-callback':()=>{turnstileToken=null;},
+      'error-callback':()=>{turnstileToken=null;document.getElementById('keyStatus').textContent='安全验证暂时失败，请重试。';}
+    });
+  }
+  async function deepseek(prompt){
+    const endpoint=(localStorage.getItem('deepseek-proxy-url')||document.getElementById('proxyUrl').value||'').trim();
+    if(!endpoint)throw new Error('请先在 AI 设置中配置 Cloudflare Worker 代理地址。');
+    if(!turnstileToken){
+      settingsPanel.classList.add('visible');
+      mountTurnstile();
+      throw new Error('请先在「AI 设置」中完成人机验证，然后重新点击 AI 功能。');
+    }
+    const token=turnstileToken;
+    try{
+      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        messages:[
+          {role:'system',content:'你是开源项目分析助手。使用中文，客观、准确、简洁。不要凭空编造未提供的功能或技术细节。输出结构清晰。'},
+          {role:'user',content:prompt}
+        ],
+        turnstileToken:token
+      })});
+      let data;try{data=await response.json();}catch(e){throw new Error('代理返回无法解析的响应');}
+      if(!response.ok)throw new Error(data?.error?.message||data?.error||('代理请求失败：'+response.status));
+      return data.choices?.[0]?.message?.content||'未生成内容';
+    }finally{
+      turnstileToken=null;
+      if(turnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(turnstileWidgetId);
+    }
+  }
   async function summarizeProject(it,card,button){const panel=card.querySelector('.ai-summary');panel.hidden=false;button.disabled=true;button.textContent='AI 总结中…';try{const cacheKey=aiCacheKey(it.url);let summary=localStorage.getItem(cacheKey);if(!summary){summary=await deepseek('请根据仓库信息总结项目。\n项目：'+it.title+'\nGitHub 地址：'+it.url+'\n语言/分类：'+(card.querySelector('.repo-meta')?.textContent||'')+'\n原始简介：'+it.desc+'\n请按：1.项目是什么 2.主要用途 3.核心特点/技术 4.适合人群 5.是否值得关注（简短理由）进行中文总结。若资料不足，请明确指出并建议以 README 为准。');localStorage.setItem(cacheKey,summary);}panel.textContent=summary;button.textContent='✨ AI 中文总结';}catch(e){panel.textContent=e.message;button.textContent='重试 AI 总结';}finally{button.disabled=false;}}
   async function githubSearch(){const q=document.getElementById('ghQuery').value.trim();if(!q){state('请输入搜索关键词','例如：AI agent、robotics、control engineering');return;}const args=[q];const language=document.getElementById('ghLanguage').value;if(language)args.push('language:'+language);const dateParts=[];const cf=document.getElementById('createdFrom').value,ct=document.getElementById('createdTo').value,uf=document.getElementById('updatedFrom').value,ut=document.getElementById('updatedTo').value;if(cf&&ct)dateParts.push('created:'+cf+'..'+ct);else if(cf)dateParts.push('created:>='+cf);else if(ct)dateParts.push('created:<='+ct);if(uf&&ut)dateParts.push('pushed:'+uf+'..'+ut);else if(uf)dateParts.push('pushed:>='+uf);else if(ut)dateParts.push('pushed:<='+ut);const min=Number(document.getElementById('minStars').value||0);if(min>0)dateParts.push('stars:>='+min);args.push(...dateParts);const sort=document.getElementById('sortBy').value;const order=sort==='updated'?'sort=updated&order=desc':sort==='stars'?'sort=stars&order=desc':'';const url='https://api.github.com/search/repositories?q='+encodeURIComponent(args.join(' '))+'&per_page=30'+(order?'&'+order:'');state('正在搜索 GitHub…','请求 Repository Search API');try{const res=await fetch(url,{headers:{'Accept':'application/vnd.github+json'}});const data=await res.json();if(!res.ok)throw new Error(data.message||('HTTP '+res.status));if(!data.items?.length){state('没有搜索结果','尝试减少筛选条件。',false);return;}main.innerHTML='';const section=document.createElement('section');section.className='lang';section.innerHTML='<div class="lang-head"><h2>GitHub 搜索结果</h2><span class="lang-count">'+data.total_count.toLocaleString()+' 条匹配 · 展示前30</span></div><div class="list"></div>';const list=section.querySelector('.list');data.items.forEach(repo=>{const item={title:repo.full_name,url:repo.html_url,desc:repo.description||''};list.appendChild(addProjectCard(item,repo.language||'未分类',repo));});main.appendChild(section);dayLabel.textContent='搜索：'+q;window.latestSearchRepos=data.items;}catch(e){state('搜索失败',e.message+'（可能遇到 GitHub API 限流）');}}
   async function summarizeSearchResults(){const repos=window.latestSearchRepos;if(!repos?.length){state('请先搜索','搜索成功后再让 AI 分析结果。',false);return;}const btn=document.getElementById('aiSearchSummaryBtn');btn.disabled=true;btn.textContent='分析中…';const brief=repos.slice(0,15).map(r=>({name:r.full_name,description:r.description,stars:r.stargazers_count,language:r.language,url:r.html_url}));try{const result=await deepseek('请分析以下 GitHub 搜索结果，给出中文总结：1.项目主题分类 2.最值得关注的3-5个项目及理由 3.项目之间的差异 4.推荐入门顺序。仅依据给出的信息，不要编造。\n'+JSON.stringify(brief));let box=document.getElementById('searchAiSummary');if(!box){box=document.createElement('div');box.id='searchAiSummary';box.className='state';main.prepend(box);}box.textContent=result;}catch(e){let box=document.getElementById('searchAiSummary');if(!box){box=document.createElement('div');box.id='searchAiSummary';box.className='state';main.prepend(box);}box.textContent=e.message;}finally{btn.disabled=false;btn.textContent='AI 总结搜索结果';}}
@@ -172,7 +207,7 @@
   const archiveModeBtn=document.getElementById('archiveMode'),searchModeBtn=document.getElementById('searchMode'),searchPanel=document.getElementById('searchPanel'),settingsPanel=document.getElementById('settingsPanel');
   archiveModeBtn.onclick=()=>{archiveModeBtn.classList.add('active');searchModeBtn.classList.remove('active');searchPanel.classList.remove('visible');load(latestDate||currentDate||todayStr());};
   searchModeBtn.onclick=()=>{searchModeBtn.classList.add('active');archiveModeBtn.classList.remove('active');searchPanel.classList.add('visible');settingsPanel.classList.remove('visible');};
-  document.getElementById('settingsToggle').onclick=()=>settingsPanel.classList.toggle('visible');
+  document.getElementById('settingsToggle').onclick=()=>{settingsPanel.classList.toggle('visible');if(settingsPanel.classList.contains('visible'))mountTurnstile();};
   document.getElementById('proxyUrl').value=localStorage.getItem('deepseek-proxy-url')||'';
   document.getElementById('saveProxyBtn').onclick=()=>{const url=document.getElementById('proxyUrl').value.trim();if(url&&!/^https:\/\//i.test(url)){document.getElementById('keyStatus').textContent='代理地址必须以 https:// 开头';return;}if(url)localStorage.setItem('deepseek-proxy-url',url);else localStorage.removeItem('deepseek-proxy-url');document.getElementById('keyStatus').textContent=url?'代理地址已保存到当前浏览器。':'请填写 Worker URL';};
   document.getElementById('clearKeyBtn').onclick=()=>{localStorage.removeItem('deepseek-proxy-url');document.getElementById('proxyUrl').value='';document.getElementById('keyStatus').textContent='代理地址已清除';};
