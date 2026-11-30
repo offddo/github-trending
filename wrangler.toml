@@ -1,4 +1,4 @@
-name = "github-trending-ai-proxy"
+name = "github-trending"
 main = "worker.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-11-30"
 workers_dev = true
