@@ -157,9 +157,21 @@
     if(turnstileWidgetId!==null||!window.turnstile||!settingsPanel.classList.contains('visible'))return;
     turnstileWidgetId=window.turnstile.render('#turnstileWidget',{
       sitekey:'0x4AAAAAAGaCzIZvmxfeBgoW',
-      callback:(token)=>{turnstileToken=token;document.getElementById('keyStatus').textContent='安全验证通过，可以使用 AI 功能。';},
-      'expired-callback':()=>{turnstileToken=null;},
-      'error-callback':()=>{turnstileToken=null;document.getElementById('keyStatus').textContent='安全验证暂时失败，请重试。';}
+      callback:(token)=>{
+        turnstileToken=token;
+        document.getElementById('keyStatus').textContent='安全验证通过，可以使用 AI 功能。';
+        document.getElementById('turnstileWidget').style.display='none';
+      },
+      'expired-callback':()=>{
+        turnstileToken=null;
+        document.getElementById('turnstileWidget').style.display='block';
+        document.getElementById('keyStatus').textContent='验证已过期，请重新验证。';
+      },
+      'error-callback':()=>{
+        turnstileToken=null;
+        document.getElementById('turnstileWidget').style.display='block';
+        document.getElementById('keyStatus').textContent='安全验证暂时失败，请重试。';
+      }
     });
   }
   async function deepseek(prompt){
@@ -167,8 +179,9 @@
     if(!endpoint)throw new Error('请先在 AI 设置中配置 Cloudflare Worker 代理地址。');
     if(!turnstileToken){
       settingsPanel.classList.add('visible');
+      document.getElementById('turnstileWidget').style.display='block';
       mountTurnstile();
-      throw new Error('请先在「AI 设置」中完成人机验证，然后重新点击 AI 功能。');
+      throw new Error('请先完成人机验证，验证通过后再次点击 AI 功能。');
     }
     const token=turnstileToken;
     try{
@@ -185,6 +198,7 @@
     }finally{
       turnstileToken=null;
       if(turnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(turnstileWidgetId);
+      document.getElementById('turnstileWidget').style.display='none';
     }
   }
   async function summarizeProject(it,card,button){const panel=card.querySelector('.ai-summary');panel.hidden=false;button.disabled=true;button.textContent='AI 总结中…';try{const cacheKey=aiCacheKey(it.url);let summary=localStorage.getItem(cacheKey);if(!summary){summary=await deepseek('请根据仓库信息总结项目。\n项目：'+it.title+'\nGitHub 地址：'+it.url+'\n语言/分类：'+(card.querySelector('.repo-meta')?.textContent||'')+'\n原始简介：'+it.desc+'\n请按：1.项目是什么 2.主要用途 3.核心特点/技术 4.适合人群 5.是否值得关注（简短理由）进行中文总结。若资料不足，请明确指出并建议以 README 为准。');localStorage.setItem(cacheKey,summary);}panel.textContent=summary;button.textContent='✨ AI 中文总结';}catch(e){panel.textContent=e.message;button.textContent='重试 AI 总结';}finally{button.disabled=false;}}
