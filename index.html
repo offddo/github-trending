@@ -130,8 +130,17 @@
   }
   async function fetchData(date){
     const year=date.slice(0,4), paths=['./'+date+'.md','./'+year+'/'+date+'.md'];
-    for(const path of paths){try{const res=await fetch(path,{cache:'no-cache'});if(res.ok)return await res.text();}catch(e){}}
-    return null;
+    let archive=null;
+    for(const path of paths){
+      try{const res=await fetch(path,{cache:'no-cache'});if(res.ok){archive=await res.text();break;}}catch(e){}
+    }
+    let independent=null;
+    try{
+      const res=await fetch('./top-languages/'+year+'/'+date+'.md',{cache:'no-cache'});
+      if(res.ok)independent=await res.text();
+    }catch(e){}
+    if(archive&&independent)return archive+'\n\n#### 自主采集 · Top 10 语言\n'+independent.replace(/^##[^\n]*\n?/,'');
+    return archive||independent;
   }
   function state(title,detail,showRetry=true){
     main.innerHTML='<div class="state"><div class="state-title">'+escapeHtml(title)+'</div><div>'+escapeHtml(detail)+'</div>'+(showRetry?'<button class="retry" id="retryBtn">重新加载</button>':'')+'</div>';
