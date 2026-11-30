@@ -255,7 +255,7 @@
   document.getElementById('saveProxyBtn').onclick=()=>{const url=document.getElementById('proxyUrl').value.trim();if(url&&!/^https:\/\//i.test(url)){document.getElementById('keyStatus').textContent='代理地址必须以 https:// 开头';return;}if(url)localStorage.setItem('deepseek-proxy-url',url);else localStorage.removeItem('deepseek-proxy-url');document.getElementById('keyStatus').textContent=url?'代理地址已保存到当前浏览器。':'请填写 Worker URL';};
   document.getElementById('clearKeyBtn').onclick=()=>{localStorage.removeItem('deepseek-proxy-url');document.getElementById('proxyUrl').value='';document.getElementById('keyStatus').textContent='代理地址已清除';};
   document.getElementById('testKeyBtn').onclick=async()=>{const status=document.getElementById('keyStatus');status.textContent='正在测试…';try{const r=await deepseek('请仅回复：连接成功');status.textContent='连接成功：'+r;settingsPanel.classList.remove('visible');}catch(e){status.textContent='测试失败：'+e.message;}};
-  document.getElementById('ghSearchBtn').onclick=githubSearch;document.getElementById('aiSearchSummaryBtn').onclick=summarizeSearchResults;
+  document.getElementById('ghSearchBtn').onclick=githubSearch;
   document.getElementById('closeSearchPanelBtn').onclick=()=>searchPanel.classList.remove('visible');
   document.getElementById('closeSettingsPanelBtn').onclick=()=>settingsPanel.classList.remove('visible');
   datePicker.max=todayStr();datePicker.min='2015-01-01';
