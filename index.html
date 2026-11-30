@@ -139,7 +139,7 @@
       const res=await fetch('./top-languages/'+year+'/'+date+'.md',{cache:'no-cache'});
       if(res.ok)independent=await res.text();
     }catch(e){}
-    if(archive&&independent)return archive+'\n\n#### 自主采集 · Top 10 语言\n'+independent.replace(/^##[^\n]*\n?/,'');
+    if(archive&&independent)return archive+'\n\n### 自主采集 · Top 10 语言\n'+independent.replace(/^##[^\n]*\n?/,'');
     return archive||independent;
   }
   function state(title,detail,showRetry=true){
