@@ -265,7 +265,18 @@
   function updateNav(){prevBtn.disabled=!currentDate||currentDate<='2015-01-01';nextBtn.disabled=!currentDate||currentDate>=todayStr();}
   async function findLatest(){
     const today=todayStr();
-    for(let i=0;i<30;i++){const d=shiftDate(today,-i);if(await fetchData(d)!==null)return d;}
+    // Probe only file headers while searching; avoid downloading the full Markdown
+    // and the optional language snapshot for every missing date.
+    for(let i=0;i<45;i++){
+      const d=shiftDate(today,-i),year=d.slice(0,4);
+      const paths=['./'+d+'.md','./'+year+'/'+d+'.md','./top-languages/'+year+'/'+d+'.md'];
+      for(const path of paths){
+        try{
+          const res=await fetch(path,{method:'HEAD',cache:'no-cache',signal:AbortSignal.timeout(10000)});
+          if(res.ok)return d;
+        }catch(e){}
+      }
+    }
     return null;
   }
 
