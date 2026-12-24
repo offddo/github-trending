@@ -6,7 +6,7 @@ on:
     paths:
       - '.github/workflows/sync-upstream.yml'
   schedule:
-    # Run after upstream's daily scrape (UTC 04:17 / Beijing 12:17)
+    # Daily upstream sync. Keep workflow_dispatch for manual recovery; push trigger below also validates the pipeline.
     - cron: '17 4 * * *'
   workflow_dispatch:
 
