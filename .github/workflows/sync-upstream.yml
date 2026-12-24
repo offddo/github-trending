@@ -48,6 +48,37 @@ jobs:
           # Sync archive Markdown files and year folders, leaving custom site files intact.
           git checkout upstream/master -- "${upstream_data[@]}"
 
+          # Publish a small pointer to the newest daily archive for the frontend.
+          latest_daily="$(git ls-tree --name-only upstream/master | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}\\.md
+
+          # Delete obsolete root-level dated files, and stage deletions immediately.
+          mapfile -t local_daily < <(find . -maxdepth 1 -type f -name '20??-??-??.md' -printf '%f\n')
+          mapfile -t upstream_daily < <(git ls-tree --name-only upstream/master | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}\.md$' || true)
+          for file in "${local_daily[@]}"; do
+            if ! printf '%s\n' "${upstream_daily[@]}" | grep -Fxq "$file"; then
+              git rm -f -- "$file"
+              echo "Removed obsolete archive: $file"
+            fi
+          done
+
+          git add -- "${upstream_data[@]}" latest.json
+
+      - name: Commit if changed
+        run: |
+          if git diff --cached --quiet; then
+            echo "Archive is already up to date."
+          else
+            git commit -m "Sync archive from upstream"
+            git push origin HEAD:master
+          fi
+ | sort | tail -n 1 | sed 's/\\.md$//')"
+          if [ -z "$latest_daily" ]; then
+            echo "Could not determine latest upstream archive."
+            exit 1
+          fi
+          printf '{"latest":"%s"}\\n' "$latest_daily" > latest.json
+          echo "Latest archive: $latest_daily"
+
           # Delete obsolete root-level dated files, and stage deletions immediately.
           mapfile -t local_daily < <(find . -maxdepth 1 -type f -name '20??-??-??.md' -printf '%f\n')
           mapfile -t upstream_daily < <(git ls-tree --name-only upstream/master | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}\.md$' || true)
