@@ -2,8 +2,8 @@ name: Collect top 10 language trending repositories
 
 on:
   schedule:
-    # Run after the upstream archive sync (UTC 04:17).
-    - cron: "40 4 * * *"
+    # Run shortly after the 08:00 China Standard Time archive sync.
+    - cron: "23 0 * * *"
   workflow_dispatch:
 
 permissions:
