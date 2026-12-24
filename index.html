@@ -284,7 +284,7 @@
       const res=await fetch('./latest.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
       if(res.ok){
         const data=await res.json();
-        if(/^\\d{4}-\\d{2}-\\d{2}$/.test(data.latest||'')){
+        if(/^\d{4}-\d{2}-\d{2}$/.test(data.latest||'')){
           const md=await fetchData(data.latest);
           if(md&&md.trim())return data.latest;
         }
