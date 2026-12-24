@@ -198,7 +198,12 @@
     });
   }
   async function deepseek(prompt){
-    const endpoint=(localStorage.getItem('deepseek-proxy-url')||document.getElementById('proxyUrl').value||'').trim();
+    let endpoint=(localStorage.getItem('deepseek-proxy-url')||document.getElementById('proxyUrl').value||'').trim();
+    if(!endpoint||/your-worker|your-subdomain|workers\.dev\.example/i.test(endpoint)){
+      endpoint='https://github-trending.offddo.workers.dev';
+      localStorage.setItem('deepseek-proxy-url',endpoint);
+      document.getElementById('proxyUrl').value=endpoint;
+    }
     if(!endpoint)throw new Error('请先在 AI 设置中配置 Cloudflare Worker 代理地址。');
     if(!turnstileToken){
       settingsPanel.classList.add('visible');
