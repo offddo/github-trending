@@ -15,7 +15,8 @@
 <meta name="description" content="GitHub Trending 每日热门仓库归档，支持对比前日新增、筛选语言、搜索 GitHub、稍后读与 AI 中文总结。">
 <title>GitHub Trending 每日归档</title>
 <link rel="stylesheet" href="./trending.css">
-<script src="./trending.js" defer></script>
+<script src="./ai-client.js?v=20270102a" defer></script>
+<script src="./trending.js?v=20270102a" defer></script>
 </head>
 <body>
 <header>
@@ -37,7 +38,7 @@
     <div class="row"><h2>AI 设置</h2><button data-icon="close" id="closeSettingsPanelBtn" aria-label="收起设置"></button></div>
     <label for="proxyUrl">Cloudflare Worker 代理地址</label>
     <input id="proxyUrl" type="url" autocomplete="off" placeholder="https://your-worker.workers.dev">
-    <p>使用默认代理即可生成中文总结。只填写可信的 HTTPS 地址，请勿输入密钥。验证通过后会自动继续。</p>
+    <p>使用默认代理即可生成中文总结。只填写可信的 HTTPS 地址，请勿输入密钥。同一浏览器使用相同地址时，两个网站共享最长 8 小时的验证会话。测试连接会发送一条简短 AI 请求。</p>
     <div class="actions"><button class="primary" id="saveProxyBtn">保存地址</button><button id="testKeyBtn">测试连接</button><button id="clearKeyBtn">恢复默认</button><span id="keyStatus" role="status"></span></div>
   </section>
   <div class="layout">

@@ -75,6 +75,12 @@ GitHub Trending 每日归档是一个轻量级的开源项目浏览器。它整�
 
 ## 🤖 AI 功能配置（可选）
 
+默认代理为 `https://github-trending.offddo.workers.dev`。由 `offddo/github-trending` 的 `master` 分支部署 Worker，两个页面在同一浏览器、同一来源和相同代理地址下共享最长 8 小时的验证会话。切换地址时不转发已有会话。旧版单次验证请求仍可使用。
+
+- `GET /health` 仅显示部署版本、模型名与配置是否齐备，不调用模型，不代表密钥、余额或 Turnstile 验证已通过。
+- `POST /session` 校验 Turnstile，随后用会话调用摘要接口。服务端使用 `deepseek-flash` 非思考模式。页面“测试连接”会实际调用一次 AI。
+- 运行 `node tests/ai-session.mjs` 离线测试新旧请求兼容和会话复用，无需密钥。修改共享客户端和 Worker 时，请同步两仓库的对应文件。
+
 AI 功能通过 **Cloudflare Worker + DeepSeek API** 提供。普通归档浏览和关键词筛选不需要配置 AI。
 
 首次使用 AI 时：
@@ -86,7 +92,7 @@ AI 功能通过 **Cloudflare Worker + DeepSeek API** 提供。普通归档浏览
 3. 配置 Rate Limiter binding，变量名为 `AI_RATE_LIMITER`。
 4. 在 Cloudflare Turnstile 中添加网站域名，并将 Site Key 配置到前端。
 5. 打开网站的「AI 设置」，填入 Worker 的公开访问地址，保存并测试连接。
-6. 点击 AI 中文总结后自动开始验证。需要交互时按提示操作，验证通过后自动继续。单个仓库的摘要缓存在本机。
+6. 点击 AI 中文总结时优先复用会话。需要交互时按提示操作，验证通过后自动继续。单个仓库的摘要缓存在本机。
 
 **安全说明：**
 - DeepSeek API Key 和 Turnstile Secret 只应保存在 Cloudflare Worker Secrets 中。
