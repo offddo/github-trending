@@ -46,9 +46,10 @@ GitHub Trending 每日归档是一个轻量级的开源项目浏览器。它整�
 
 | 功能 | 说明 |
 | --- | --- |
-| 📅 **每日历史归档** | 按日期浏览历史热门仓库，支持日期跳转和快速回到最新归档 |
-| 🔎 **归档内容筛选** | 按仓库名称、项目描述和语言关键词筛选 |
-| 🌐 **GitHub 全网搜索** | 直接搜索 GitHub 仓库，可按语言、创建/更新时间和最低 Star 数筛选 |
+| 📅 **每日历史归档** | 默认显示北京时间昨天的榜单，可按日期跳转或打开最新归档 |
+| 🔎 **归档内容筛选** | 按语言和多个关键词筛选，同名仓库去重。两天数据来源一致时，可只看较前一天新增的仓库 |
+| 🔖 **稍后读** | 点击书签保存在当前浏览器，清除站点数据会移除记录 |
+| 🌐 **GitHub 全网搜索** | 提供电力电子、控制系统、仿真等专题入口，可按语言、创建/更新时间和最低 Star 数筛选 |
 | ⭐ **仓库数据** | 展示 Star、Fork、主要语言和最近更新时间等信息 |
 | 🤖 **AI 中文总结** | 为单个项目或搜索结果生成中文摘要，帮助快速理解项目用途和特点 |
 | 📱 **PWA 支持** | 可安装到手机、平板或桌面，支持独立窗口体验 |
@@ -63,9 +64,9 @@ GitHub Trending 每日归档是一个轻量级的开源项目浏览器。它整�
 
 **[https://offddo.github.io/github-trending/](https://offddo.github.io/github-trending/)**
 
-1. 在「历史归档」中选择日期，浏览当天收录的仓库。
+1. 在「每日榜单」中选择日期，浏览当天收录的仓库。
 2. 使用顶部搜索框筛选仓库名称、描述或语言。
-3. 切换到「GitHub 全网搜索」，输入关键词并设置筛选条件。
+3. 切换到「全网搜索」，输入关键词并设置筛选条件。
 4. 点击项目卡片中的「AI 中文总结」，查看项目摘要。
 
 ### 安装到手机或平板
@@ -85,7 +86,7 @@ AI 功能通过 **Cloudflare Worker + DeepSeek API** 提供。普通归档浏览
 3. 配置 Rate Limiter binding，变量名为 `AI_RATE_LIMITER`。
 4. 在 Cloudflare Turnstile 中添加网站域名，并将 Site Key 配置到前端。
 5. 打开网站的「AI 设置」，填入 Worker 的公开访问地址，保存并测试连接。
-6. 按页面提示完成 Cloudflare 人机验证，即可使用 AI 总结。
+6. 点击 AI 中文总结后自动开始验证。需要交互时按提示操作，验证通过后自动继续。单个仓库的摘要缓存在本机。
 
 **安全说明：**
 - DeepSeek API Key 和 Turnstile Secret 只应保存在 Cloudflare Worker Secrets 中。
@@ -103,7 +104,9 @@ AI 功能通过 **Cloudflare Worker + DeepSeek API** 提供。普通归档浏览
 ├── icons/                     # PWA 应用图标
 ├── 2026-*.md                  # 最新年份的每日归档
 ├── 2025/                      # 历史年份归档
-├── index.html                 # 网站主体与前端交互
+├── index.html                 # 页面结构
+├── trending.css               # 自适应布局和浅色、深色主题
+├── trending.js                # 归档、搜索、稍后读与 AI 摘要
 ├── manifest.json              # PWA 应用配置
 ├── sw.js                      # Service Worker 与缓存策略
 ├── worker.js                  # Cloudflare AI 代理 Worker
@@ -117,10 +120,12 @@ AI 功能通过 **Cloudflare Worker + DeepSeek API** 提供。普通归档浏览
 
 GitHub Actions 按计划自动运行：
 
-- **执行时间：** 每天 UTC 04:17（北京时间 12:17）。
+- **执行时间：** 计划于每天 UTC 00:00（北京时间 08:00）运行，实际启动时间取决于 Actions 调度。
 - **数据来源：** 上游仓库 `bonfy/github-trending`。
 - **同步范围：** 每日 Markdown 归档文件及年份目录。
 - **同步策略：** 只更新归档数据，保留本项目自定义的网站、Worker 和配置文件。
+
+若本站暂时没有对应日期的数据，浏览器会尝试从上游读取同一天的公开 Markdown。此时页面会提示来源，临时读取不会回写仓库。新增标记只表示前一天的榜单没有收录该仓库，与仓库创建时间及 Star 增长无关。
 
 也可以在仓库的 **Actions → Sync archive data from upstream → Run workflow** 中手动触发同步。
 

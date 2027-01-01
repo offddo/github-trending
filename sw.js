@@ -1,13 +1,31 @@
-const CACHE_NAME="github-trending-pwa-v13";
-const CORE=["./","./index.html","./manifest.json","./icons/app.svg","./icons/app-192.png","./icons/app-512.png"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",e=>{
- const r=e.request;
- if(r.method!=="GET"||new URL(r.url).origin!==self.location.origin)return;
- e.respondWith((async()=>{
-  const c=await caches.open(CACHE_NAME);
-  try{const f=await fetch(r);if(f.ok)c.put(r,f.clone());return f;}
-  catch(err){const hit=await c.match(r);if(hit)return hit;if(r.mode==="navigate")return c.match("./index.html");throw err;}
- })());
+const prefix='github-trending-pwa-';
+const version=prefix+'v14';
+const core=['./','./index.html','./trending.css','./trending.js','./manifest.json','./icons/app.svg','./icons/app-192.png','./icons/app-512.png'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(version);
+  await cache.addAll(core.map(url=>new Request(url,{cache:'reload'})));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const key of await caches.keys()){
+    if(key.startsWith(prefix)&&key!==version)await caches.delete(key);
+  }
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET'||!request.url.startsWith(self.registration.scope))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(version);
+    try{
+      const response=await fetch(request);
+      if(response.ok)await cache.put(request,response.clone()).catch(()=>{});
+      return response;
+    }catch(error){
+      const saved=await cache.match(request);
+      if(saved)return saved;
+      if(request.mode==='navigate')return cache.match('./index.html');
+      throw error;
+    }
+  })());
 });

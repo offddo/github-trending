@@ -1,0 +1,162 @@
+/* The header and installable app share the same theme colours. */
+:root {
+  color-scheme: light dark;
+  --bg:#f5f7fb; --paper:#fff; --ink:#19243a; --muted:#596980;
+  --line:#dfe5ef; --blue:#2055ce; --soft:#ebf2ff; --ai:#6942b8;
+  --green:#08765e; --mint:#e2f7ee; --gold:#b37808;
+  --shadow:0 2px 5px #24395806;
+}
+@media(prefers-color-scheme:dark){
+  :root {
+    --bg:#0d1117; --paper:#161b22; --ink:#e6edf3; --muted:#a4b1c3;
+    --line:#303a49; --blue:#8eb6ff; --soft:#1e3150; --ai:#c2a7ff;
+    --green:#6ae1bc; --mint:#153a32; --gold:#f1b441; --shadow:none;
+  }
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0; color:var(--ink); background:var(--bg); font:14px/1.55 system-ui,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.wrap {width:min(1088px,100% - 48px); margin:auto}
+h1,h2,p {margin:0}
+h1,h2,button,.bar,nav,.tools,.row,.actions,.repoTitle,.meta,.bottom {display:flex; align-items:center}
+h1 {font-size:19px; letter-spacing:-.55px; gap:9px; white-space:nowrap}
+h1 span {font-size:14px; color:var(--muted); letter-spacing:0; font-weight:500}
+h2 {font-size:15px; gap:7px; overflow-wrap:anywhere; min-width:0}
+svg {width:18px; height:18px; flex:none; display:block}
+i {display:inline-flex}
+.logo {width:34px; height:34px}
+button,input,select {font:inherit; color:inherit; background:transparent; border:0; border-radius:8px; min-width:0}
+button {cursor:pointer; padding:6px 10px; justify-content:center; gap:6px; font-weight:550; min-height:36px; white-space:nowrap; flex:none}
+button:disabled {opacity:.52; cursor:default}
+button[data-icon] {padding:8px; min-width:36px}
+button[aria-pressed=true] {color:var(--blue); background:var(--soft)}
+a {color:var(--blue); text-decoration:none}
+a:hover {text-decoration:underline}
+@media(hover:hover){button:enabled:hover {color:var(--blue); background:var(--soft)}}
+:focus-visible {outline:2px solid var(--blue); outline-offset:2px}
+input,select {display:block; border:1px solid var(--line); width:100%; padding:8px; height:40px; background:var(--paper)}
+header {background:var(--paper); padding-top:env(safe-area-inset-top); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5}
+.bar,.row,.bottom {justify-content:space-between; gap:10px}
+.bar {min-height:70px}
+nav,.tools {gap:5px; color:var(--muted)}
+nav button {padding:8px 16px}
+#savedCount {font-size:12px; font-variant-numeric:tabular-nums; background:var(--bg); border-radius:5px; padding:0 6px}
+.layout {display:grid; grid-template-columns:248px minmax(0,1fr); align-items:start; gap:32px; margin-top:28px}
+aside {display:grid; gap:16px; position:sticky; top:calc(92px + env(safe-area-inset-top)); max-height:calc(100dvh - 108px - env(safe-area-inset-top)); overflow:auto; scrollbar-width:thin}
+main,aside,aside section,.grid label {min-width:0}
+.panel,article,#filter,.state,.summary {border:1px solid var(--line); background:var(--paper); box-shadow:var(--shadow); border-radius:14px; padding:18px}
+#latestBtn,#closeSearchPanelBtn,#editSearch {color:var(--blue); font-size:13px; padding-inline:5px}
+.calendar {display:grid; grid-template-columns:36px minmax(0,1fr) 36px; align-items:center; border:1px solid var(--line); border-radius:9px; margin:10px 0}
+#datePicker {font-size:14px; text-align:center; border:none; padding:0 3px; font-weight:600; min-width:0}
+#yesterday {width:100%; color:var(--blue); background:var(--soft); font-size:13px}
+#languageNav,#topics {display:grid; gap:4px; margin-top:12px}
+#languageNav button,#topics button {justify-content:start; font-size:14px; gap:10px; color:var(--muted)}
+#languageNav button[aria-pressed=true],#topics button:hover {color:var(--blue)}
+#languageNav small,#topics svg {margin-left:auto}
+.dot {width:9px; height:9px; border-radius:50%; background:var(--muted); flex:none}
+.focus h2 i {color:var(--blue)}
+#topics button {padding-inline:4px}
+#topics svg {width:15px}
+.heading {min-height:40px; margin-bottom:12px}
+.heading h2 {font-size:22px; letter-spacing:-.4px; gap:10px; flex-wrap:wrap; row-gap:0}
+.heading small {font-size:14px; color:var(--muted); font-weight:500; letter-spacing:0}
+#newOnly {font-size:13px; border:1px solid var(--line); background:var(--paper)}
+#newOnly[aria-pressed=true] {color:var(--green); background:var(--mint); border-color:var(--green)}
+#notice,#settingsPanel p,small,#keyStatus {font-size:13px; color:var(--muted)}
+#notice:not(:empty) {margin-bottom:12px; overflow-wrap:anywhere}
+#filter {display:flex; align-items:center; padding:0 10px 0 15px; color:var(--muted); border-radius:11px}
+#filter:focus-within {border-color:var(--blue)}
+#searchBox {border:0; outline:none; padding:0 10px; height:44px; color:var(--ink)}
+#searchBox::-webkit-search-cancel-button {display:none}
+#resultsHead {min-height:47px; font-size:13px; color:var(--muted)}
+article {padding:18px 22px 13px; margin-bottom:12px; overflow-wrap:anywhere}
+.repoTitle {align-items:flex-start; gap:10px}
+.repo {font-size:17px; font-weight:650; line-height:1.5; min-width:0}
+.repo span {font-weight:450; color:var(--muted)}
+.badge {background:var(--mint); color:var(--green); border-radius:5px; padding:2px 6px; font-size:12px; flex:none; margin-top:3px; font-weight:600}
+.save {margin:-5px -6px 0 auto; color:var(--muted)}
+.save[aria-pressed=true] svg {fill:currentColor}
+.desc {color:var(--ink); line-height:1.65; margin:5px 0 6px; font-size:14px; white-space:pre-line}
+.desc button {display:inline; min-height:0; padding:0 4px; color:var(--blue); font-size:13px}
+.bottom {color:var(--muted); font-size:13px; margin-top:8px}
+.meta {gap:5px 16px; flex-wrap:wrap; font-variant-numeric:tabular-nums}
+.meta span {display:inline-flex; align-items:center; gap:6px}
+.meta svg {width:15px; height:15px}
+.star svg {color:var(--gold)}
+.ai {color:var(--ai); font-size:13px; margin-right:-6px; padding-inline:6px}
+.ai svg {width:16px}
+.summary {line-height:1.8; margin:10px 0; overflow-wrap:anywhere}
+article .summary {background:var(--bg); border:none; padding:14px}
+.summary :is(h2,h3,h4,p,ul,ol,blockquote) {margin:6px 0}
+.summary :is(ol,ul) {padding-left:22px}
+.summary code {color:var(--ai)}
+.state {text-align:center; padding:48px 12px; overflow-wrap:anywhere}
+.state p {color:var(--muted); margin-top:6px}
+.state button {margin:14px auto 0}
+#settingsPanel,#searchPanel {margin:18px 0}
+#searchPanel {margin-top:0}
+#settingsPanel p {margin-top:8px}
+.grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px}
+label {display:block; margin-top:12px; font-size:13px; color:var(--muted)}
+.panel :is(input,select):not(#datePicker) {color:var(--ink); margin-top:4px; font-size:14px}
+.actions {gap:8px; flex-wrap:wrap; margin-top:16px}
+.actions button {border:1px solid var(--line)}
+button.primary,button.primary:hover {background:#235be6; color:white; padding-inline:16px}
+#backTop {position:fixed; bottom:calc(20px + env(safe-area-inset-bottom)); right:14px; width:42px; height:42px; border:1px solid var(--line); background:var(--paper); box-shadow:0 3px 15px #1824411c; color:var(--blue)}
+dialog {width:min(350px,98vw); background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:12px; max-width:98vw}
+dialog::backdrop {background:#08112766}
+#toast {position:fixed; bottom:calc(30px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); color:var(--paper); background:var(--ink); padding:10px 18px; border-radius:9px; width:max-content; max-width:90%; z-index:10}
+@media(max-width:940px){
+  h1 span {display:none}
+  .layout {gap:18px; grid-template-columns:228px minmax(0,1fr)}
+  nav button {padding-inline:10px}
+  .panel {padding:13px}
+}
+@media(max-width:760px){
+  .wrap {width:calc(100% - 28px)}
+  .bar {flex-wrap:wrap; gap:5px; padding:8px 0}
+  h1 {font-size:17px; gap:6px}
+  .logo {width:28px; height:28px}
+  nav {order:3; width:100%; gap:3px}
+  nav button {flex:1; padding:8px 3px; font-size:14px}
+  body[data-view="search"] .focus {order:-1}
+  .tools {gap:0}
+  .tools button {padding-inline:6px; font-size:13px}
+  .layout {display:block; margin-top:14px}
+  aside {display:flex; flex-direction:column; position:static; overflow:visible; max-height:none; gap:10px; margin-bottom:12px}
+  .dates {display:flex; align-items:center; padding:5px; gap:3px}
+  .dates .row {order:3}
+  .dates h2,.langs h2,.focus h2 {display:none}
+  .calendar {border:none; margin:0; flex:1; min-width:0}
+  #yesterday {width:auto; font-size:13px; padding:4px 8px}
+  .focus,.langs {padding:0; background:none; box-shadow:none; border:none}
+  #languageNav,#topics {display:flex; overflow-x:auto; scrollbar-width:none; margin:0; gap:7px; padding-block:2px}
+  #languageNav button,#topics button {border:1px solid var(--line); background:var(--paper); font-size:13px; gap:6px; padding-inline:11px; min-height:36px}
+  #languageNav button[aria-pressed=true] {background:var(--soft); border-color:var(--blue)}
+  #topics svg {width:13px}
+  body:not([data-view="search"]) .focus {display:none}
+  .heading {margin-bottom:8px}
+  .heading h2 {font-size:19px; gap:6px}
+  .heading small {font-size:12px}
+  #newOnly {padding:6px 8px; font-size:12px}
+  #searchBox,.panel :is(input,select):not(#datePicker) {font-size:16px}
+  article {padding:14px 15px 9px}
+  .repo {font-size:16px}
+  .repoTitle {gap:6px}
+  .meta {gap:3px 10px; font-size:12px}
+  .ai,.save {min-height:40px}
+  .bottom {gap:4px}
+  #resultsHead {min-height:40px}
+  #searchPanel {margin-bottom:12px}
+  #savedCount {padding:0 4px}
+}
+@media(max-width:370px){
+  #settingsToggle i {display:none}
+  #yesterday {padding-inline:5px}
+  .calendar {grid-template-columns:30px minmax(0,1fr) 30px}
+  #datePicker {font-size:12px}
+  .calendar button {min-width:28px}
+  .heading h2 {font-size:17px}
+  .heading small {display:none}
+}
+@media(display-mode:standalone){#installBtn {display:none}}
