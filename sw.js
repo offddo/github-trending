@@ -1,6 +1,18 @@
 const prefix='github-trending-pwa-';
-const version=prefix+'v15';
-const core=['./','./index.html','./trending.css','./ai-client.js?v=20270102a','./trending.js?v=20270102a','./manifest.json','./icons/app.svg','./icons/app-192.png','./icons/app-512.png'];
+const version=prefix+'v16';
+const core=[
+  "./",
+  "./index.html",
+  "./manifest.json?v=20270102-ui1",
+  "./icons/app.svg?v=20270102-ui1",
+  "./icons/app-192.png?v=20270102-ui1",
+  "./trending.css?v=20270102-ui1",
+  "./ai-client.js?v=20270102a",
+  "./trending.js?v=20270102-ui1",
+  "./suite.css?v=20270102-ui1",
+  "./suite.js?v=20270102-ui1",
+  "./icons/app-512.png?v=20270102-ui1"
+];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(version);
   await cache.addAll(core.map(url=>new Request(url,{cache:'reload'})));

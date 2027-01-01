@@ -114,7 +114,7 @@ function loadSaved(){
 function mark(button,item){
   const saved=views.saved.items.some(x=>x.id===item.id);
   button.setAttribute('aria-pressed',saved);
-  button.title=saved?'从稍后读移除':'加入稍后读';
+  button.title=saved?'取消收藏':'添加到收藏';
   button.setAttribute('aria-label',button.title+' '+item.name);
 }
 function toggleSave(item,button){
@@ -125,7 +125,7 @@ function toggleSave(item,button){
   loadSaved();
   mark(button,item);
   if(mode==='saved')render();
-  toast(remove?'已从稍后读移除':'已加入稍后读');
+  toast(remove?'已取消收藏':'已添加到收藏');
 }
 window.addEventListener('storage',e=>{
   if(e.key===savedKey||!e.key){loadSaved();render()}
@@ -133,11 +133,10 @@ window.addEventListener('storage',e=>{
 function show(view){
   mode=view;
   document.body.dataset.view=mode;
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===mode));
+  document.querySelectorAll('.suite-tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===mode));
   $('dates').hidden=mode!=='archive';
   $('searchPanel').hidden=mode!=='search'||s.collapsed;
   if(mode==='saved')loadSaved();
-  setSettings(false);
   render();
   window.scrollTo(0,0);
 }
@@ -487,35 +486,7 @@ function bindSummary(button,panel,items,single=false){
   };
   button.onclick=handler;
 }
-function setSettings(open){
-  $('settingsPanel').hidden=!open;
-  $('settingsToggle').setAttribute('aria-expanded',open);
-  if(open)window.scrollTo(0,0);
-}
-$('settingsToggle').onclick=()=>setSettings($('settingsPanel').hidden);
-$('closeSettingsPanelBtn').onclick=()=>setSettings(false);
-$('proxyUrl').value=configuredProxy();
-$('saveProxyBtn').onclick=()=>{
-  try{
-    const url=proxy($('proxyUrl').value.trim());
-    $('keyStatus').textContent=write(proxyKey,url)?'已保存到当前浏览器。':'未能保存地址。';
-  }catch{$('keyStatus').textContent='请填写有效的 HTTPS 代理地址。'}
-};
-$('clearKeyBtn').onclick=()=>{
-  const ok=write(proxyKey,null);
-  $('proxyUrl').value=configuredProxy();
-  $('keyStatus').textContent=ok?'已恢复默认代理。':'无法更改存储设置。';
-};
-$('testKeyBtn').onclick=async()=>{
-  $('testKeyBtn').disabled=true;
-  $('keyStatus').textContent='正在测试…';
-  try{
-    $('keyStatus').textContent=await OffddoAI.test($('proxyUrl').value,msg=>$('keyStatus').textContent=msg);
-  }catch(e){$('keyStatus').textContent='测试失败，'+e.message}
-  finally{$('testKeyBtn').disabled=false}
-};
-
-document.querySelectorAll('nav button').forEach(btn=>btn.onclick=()=>{
+document.querySelectorAll('.suite-tabs button').forEach(btn=>btn.onclick=()=>{
   const view=btn.dataset.view;
   if(view==='search'&&mode==='search')s.collapsed=!s.collapsed;
   show(view);
@@ -542,21 +513,10 @@ $('latestBtn').onclick=async()=>{
 };
 filter.oninput=()=>{views[mode].q=filter.value;render()};
 $('clearSearch').onclick=()=>{filter.value='';filter.oninput();filter.focus()};
-$('backTop').onclick=()=>window.scrollTo(0,0);
-window.addEventListener('scroll',()=>$('backTop').hidden=window.scrollY<500,{passive:true});
-let installPrompt;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
-$('installBtn').onclick=async()=>{
-  if(!installPrompt)return toast('请在浏览器菜单中选择「安装应用」或「添加到主屏幕」');
-  await installPrompt.prompt();
-  await installPrompt.userChoice;
-  installPrompt=null;
-};
-window.addEventListener('appinstalled',()=>$('installBtn').hidden=true);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-views.saved.title='稍后读';
+views.saved.title='我的收藏';
 views.saved.note='仅保存在当前浏览器，不会同步到其他设备。';
-views.saved.empty='点击仓库右上角的书签，留到下次阅读。';
+views.saved.empty='点击仓库右上角的书签，即可在这里继续阅读。';
 s.title='全网搜索';
 s.empty='选择专题或输入关键词，在 GitHub 中查找项目。';
 loadSaved();
