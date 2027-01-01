@@ -9,38 +9,47 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Trending">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icons/app-192.png" type="image/png">
-<link rel="apple-touch-icon" href="./icons/app-192.png">
+<link rel="manifest" href="./manifest.json?v=20270102-ui1">
+<link rel="icon" href="./icons/app.svg?v=20270102-ui1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/app-192.png?v=20270102-ui1">
 <meta name="description" content="GitHub Trending 每日热门仓库归档，支持对比前日新增、筛选语言、搜索 GitHub、稍后读与 AI 中文总结。">
 <title>GitHub Trending 每日归档</title>
-<link rel="stylesheet" href="./trending.css">
+<link rel="stylesheet" href="./trending.css?v=20270102-ui1">
 <script src="./ai-client.js?v=20270102a" defer></script>
-<script src="./trending.js?v=20270102a" defer></script>
+<script src="./trending.js?v=20270102-ui1" defer></script>
+<link rel="stylesheet" href="./suite.css?v=20270102-ui1">
+<script src="./suite.js?v=20270102-ui1" defer></script>
 </head>
 <body>
-<header>
-  <div class="wrap bar">
-    <h1><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#235be6"/><path d="M7 24 15 16 20 21 29 11 M21 11H29V19" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>GitHub Trending <span>每日归档</span></h1>
-    <nav aria-label="浏览方式">
-      <button data-view="archive" aria-pressed="true">每日榜单</button>
-      <button data-view="search">全网搜索</button>
-      <button data-view="saved">稍后读 <span id="savedCount">0</span></button>
+<header class="suite">
+  <div class="suite-inner">
+    <nav class="sites" aria-label="切换网站">
+      <a href="https://offddo.github.io/github-trending/" aria-current="page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#2563eb"/><path d="M9 30 19 20 26 26 39 13 M29 13 H39 V23" stroke="white" stroke-width="3.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span><span class="full-brand">GitHub </span>Trending</span></a>
+      <a href="https://offddo.github.io/Repository-name-power-electronics-radar/?view=projects"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#2563eb"/><path d="M7 25 H15 L20 12 27 36 33 22 H41" stroke="white" stroke-width="3.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>电力电子雷达</a>
     </nav>
-    <div class="tools">
-      <button id="installBtn" title="安装应用" aria-label="安装应用" data-icon="install"></button>
-      <button id="settingsToggle" aria-controls="settingsPanel" aria-expanded="false"><i data-icon="settings"></i>AI 设置</button>
+    <nav class="suite-tabs" aria-label="浏览方式"><button data-view="archive" aria-pressed="true">每日榜单</button>
+      <button data-view="search">全网搜索</button>
+      <button data-view="saved">我的收藏 <span id="savedCount">0</span></button></nav>
+    <div class="suite-tools">
+      <button id="findInList" aria-label="搜索当前列表" title="搜索当前列表 ( / )"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l5 5 M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg></button>
+      <button id="installBtn" aria-label="安装应用" title="安装应用"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v4h16v-4M12 3v12M7 10l5 5 5-5"/></svg></button>
+      <button id="settingsToggle" aria-haspopup="dialog" aria-controls="settingsPanel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4Q10 12 17 13Q10 14 9 22Q8 14 1 13Q8 12 9 4ZM18 2v7M14.5 5.5h7M19 16v5M16.5 18.5h5"/></svg>AI 设置</button>
     </div>
   </div>
 </header>
+<dialog id="installHelp" aria-labelledby="helpTitle">
+  <div class="suite-row"><h2 id="helpTitle">安装应用</h2><form method="dialog"><button aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18L18 6"/></svg></button></form></div>
+  <p>在浏览器菜单中选择「安装应用」或「添加到主屏幕」。两个网站可以分别安装。</p>
+</dialog>
+<dialog id="settingsPanel" aria-labelledby="aiTitle">
+  <div class="suite-row"><h2 id="aiTitle">AI 设置</h2><button id="closeSettingsPanelBtn" aria-label="关闭设置"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
+  <label for="proxyUrl">Cloudflare Worker 代理地址</label>
+  <input id="proxyUrl" type="url" placeholder="https://your-worker.workers.dev" autocomplete="off" spellcheck="false">
+  <p>使用默认地址时，两站可在同一浏览器内共用最长 8 小时的验证会话。请勿填写密钥。测试连接会发送一次简短的 AI 请求。</p>
+  <div class="suite-buttons"><button class="primary" id="saveProxyBtn">保存地址</button><button id="testKeyBtn">测试连接</button><button id="clearKeyBtn">恢复默认</button></div>
+  <div id="keyStatus" role="status"></div>
+</dialog>
 <div class="wrap">
-  <section hidden class="panel" id="settingsPanel">
-    <div class="row"><h2>AI 设置</h2><button data-icon="close" id="closeSettingsPanelBtn" aria-label="收起设置"></button></div>
-    <label for="proxyUrl">Cloudflare Worker 代理地址</label>
-    <input id="proxyUrl" type="url" autocomplete="off" placeholder="https://your-worker.workers.dev">
-    <p>使用默认代理即可生成中文总结。只填写可信的 HTTPS 地址，请勿输入密钥。同一浏览器使用相同地址时，两个网站共享最长 8 小时的验证会话。测试连接会发送一条简短 AI 请求。</p>
-    <div class="actions"><button class="primary" id="saveProxyBtn">保存地址</button><button id="testKeyBtn">测试连接</button><button id="clearKeyBtn">恢复默认</button><span id="keyStatus" role="status"></span></div>
-  </section>
   <div class="layout">
     <aside>
       <section class="panel dates" id="dates">
@@ -78,16 +87,12 @@
         <div class="actions"><button class="primary" id="ghSearchBtn">搜索 GitHub</button><button type="reset">重置</button><small>最多显示 100 条，未登录请求有频率限制。</small></div>
       </form>
       <div class="row heading">
-        <h2 id="dayLabel">每日榜单</h2>
+        <h1 id="dayLabel">每日榜单</h1>
         <button id="editSearch" hidden>修改条件</button>
         <button id="newOnly" hidden aria-pressed="false"></button>
       </div>
       <div id="notice" role="status"></div>
-      <div id="filter" hidden>
-        <i data-icon="search"></i>
-        <input type="search" id="searchBox" placeholder="筛选仓库名、简介或语言" aria-label="筛选当前列表" autocomplete="off">
-        <button id="clearSearch" data-icon="close" aria-label="清空筛选" hidden></button>
-      </div>
+      <div id="filter" hidden class="quick-find"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17l5 5 M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg><input type="search" id="searchBox" aria-label="搜索仓库、简介或语言" placeholder="搜索仓库、简介或语言" autocomplete="off"><button id="clearSearch" aria-label="清空搜索" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div>
       <div class="row" id="resultsHead" hidden>
         <span id="total" role="status"></span>
         <button id="searchResultSummaryBtn" class="ai" hidden></button>
@@ -97,7 +102,7 @@
     </main>
   </div>
 </div>
-<button id="backTop" data-icon="up" aria-label="回到顶部" hidden></button>
+<button id="backTop" data-icon="up" aria-label="返回顶部" hidden></button>
 <dialog id="verify"><div class="row"><h2>安全验证</h2><button data-icon="close" aria-label="取消验证"></button></div><div id="turnstileWidget"></div></dialog>
 <div id="toast" role="status" hidden></div>
 </body>
